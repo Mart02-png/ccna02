@@ -1,0 +1,41 @@
+python builder.py "I want to configure my cisco switches with ssh. CoreTAAS will have an IPP of 10.21.1.2 and CoreBABA will have an IP of 10.21.1.4 With IP cameras at 10.21.50.6 on Fa0/6 and 10.21.50.8 on Fa0/8. CUCM at 10.21.100.8 and IP phones on Fa0/5and Fa0/7" --securecrt
+
+python builder.py --plan out\pod21\plan.json --learn-macs
+
+rm -rf /etc/udev/rules.d/70-persistent-net.rules
+
+!@C1
+config t
+vlan 17
+name RIVANCORP.com
+exit
+Int vlan 17
+no shut
+ip add 10.0.17.1 255.255.255.0
+ip dhcp excluded-add 10.0.17.1 10.0.17.100
+ip dhcp pool RIVANCORP.com
+network 10.0.17.0 255.255.255.0
+default=router 10.0.17.1 255.255.255.0
+domain-name RIVANCORP.com
+
+!@A1
+conf t
+int e0/0
+switchport mode access
+switchport access vlan 17
+no shut
+end
+sh vlan br
+
+!@P1
+conf t
+int e0/0
+no shut
+ip add dhcp
+end
+bp
+
+
+VLAN 67
+NAME CCNA
+
