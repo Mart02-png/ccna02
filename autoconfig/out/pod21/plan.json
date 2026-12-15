@@ -1,0 +1,56 @@
+{
+  "_prompt": "I want to configure my cisco switches with ssh. CoreTAAS will have an IPP of 10.21.1.2 and CoreBABA will have an IP of 10.21.1.4 With IP cameras at 10.21.50.6 on Fa0/6 and 10.21.50.8 on Fa0/8. CUCM at 10.21.100.8 and IP phones on Fa0/5and Fa0/7",
+  "_learned_macs": "camera 10.21.50.6 on Fa0/6 mac 001a.0704.7f64 camera 10.21.50.8 on Fa0/8 mac 001a.0709.c252 phone on Fa0/5 mac 203a.0783.6b15 phone on Fa0/7 mac ccd8.c1fb.2325",
+  "pod": 21,
+  "cameras": [
+    {
+      "ip": "10.21.50.6",
+      "mac": "001a.0704.7f64",
+      "port": "Fa0/6",
+      "client_id": "0100.1a07.047f.64"
+    },
+    {
+      "ip": "10.21.50.8",
+      "mac": "001a.0709.c252",
+      "port": "Fa0/8",
+      "client_id": "0100.1a07.09c2.52"
+    }
+  ],
+  "phones": [
+    {
+      "number": null,
+      "mac": "203a.0783.6b15",
+      "port": "Fa0/5"
+    },
+    {
+      "number": null,
+      "mac": "ccd8.c1fb.2325",
+      "port": "Fa0/7"
+    }
+  ],
+  "access_points": [],
+  "device_ips": {
+    "coretaas": "10.21.1.2",
+    "corebaba": "10.21.1.4",
+    "cucm": "10.21.100.8"
+  },
+  "hosts": {
+    "edge": 1,
+    "coretaas": 2,
+    "corebaba": 4,
+    "cucm": 8
+  },
+  "wifi_ssid": null,
+  "wifi_password": null,
+  "devices": [
+    "coretaas",
+    "corebaba",
+    "cucm"
+  ],
+  "analog": false,
+  "uplink": true,
+  "block_cameras_from_wifi": false,
+  "ssh": true,
+  "ospf": false,
+  "default_route": false
+}

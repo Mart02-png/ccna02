@@ -1,0 +1,79 @@
+! ===== COREtaas-21  (pod 21) - TASK1 collapsed backbone =====
+! Console cable in, paste this (or let the SecureCRT script type it).
+! Then from any PC in VLAN 1:  telnet 10.21.1.2   password: pass
+config t
+ hostname COREtaas-21
+ enable secret pass
+ service password-encryption
+ no logging console
+ no ip domain-lookup
+ line console 0
+  password pass
+  login
+  exec-timeout 0 0
+ line vty 0 14
+  password pass
+  login
+  exec-timeout 0 0
+ exit
+!
+! --- SSH: username admin / pass (telnet still works, same login) ---
+ username admin privilege 15 secret pass
+ ip domain-name rivanit.com
+ crypto key generate rsa modulus 1024
+ ip ssh version 2
+ line vty 0 14
+  login local
+  transport input ssh telnet
+ exit
+!
+! --- SVIs ---
+ int vlan 1
+  no shutdown
+  ip add 10.21.1.2 255.255.255.0
+  description MGMTDATA
+ int vlan 10
+  no shutdown
+  ip add 10.21.10.2 255.255.255.0
+  description WIRELESS
+ int vlan 50
+  no shutdown
+  ip add 10.21.50.2 255.255.255.0
+  description IPCCTV
+ int vlan 100
+  no shutdown
+  ip add 10.21.100.2 255.255.255.0
+  description VOICEVLAN
+ exit
+!
+! --- VLANs (so SVIs 10/50/100 come up instead of staying down) ---
+ vlan 10
+  name WIFIVLAN
+ vlan 50
+  name IPCCTVLAN
+ vlan 100
+  name VOICEVLAN
+ exit
+!
+! --- Telnet from other VLANs goes back through COREbaba ---
+ ip default-gateway 10.21.1.4
+!
+! --- Trunk ports switch to switch + EtherChannel LACP (3 cables > 1) ---
+! (2960 says "% Invalid input" on the encapsulation line - that's normal, it only does dot1q)
+ int range Fa0/10-12
+  shutdown
+  no shutdown
+  switchport trunk encapsulation dot1q
+  switchport mode trunk
+  channel-group 1 mode active
+  channel-protocol lacp
+ exit
+end
+write memory
+!
+! --- Check ---
+! show ip int brief
+! show int trunk
+! show etherchannel summary
+! show int po1 | inc BW
+! ping 10.21.1.4

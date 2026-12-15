@@ -1,0 +1,165 @@
+! ===== COREbaba-21  (pod 21) - TASK1 collapsed backbone (leaf / L3 switch) =====
+! Console cable in, paste this (or let the SecureCRT script type it).
+! Then from any PC in VLAN 1:  telnet 10.21.1.4   password: pass
+config t
+ hostname COREbaba-21
+ enable secret pass
+ service password-encryption
+ no logging console
+ no ip domain-lookup
+ line console 0
+  password pass
+  login
+  exec-timeout 0 0
+ line vty 0 14
+  password pass
+  login
+  exec-timeout 0 0
+ exit
+!
+! --- SSH: username admin / pass (telnet still works, same login) ---
+ username admin privilege 15 secret pass
+ ip domain-name rivanit.com
+ crypto key generate rsa modulus 1024
+ ip ssh version 2
+ line vty 0 14
+  login local
+  transport input ssh telnet
+ exit
+ ip routing
+!
+! --- Uplink to EDGE + SVIs ---
+ int Gi0/1
+  no shutdown
+  no switchport
+  ip add 10.21.21.4 255.255.255.0
+ exit
+ int vlan 1
+  no shutdown
+  ip add 10.21.1.4 255.255.255.0
+  description MGMTDATA
+ int vlan 10
+  no shutdown
+  ip add 10.21.10.4 255.255.255.0
+  description WIRELESS
+ int vlan 50
+  no shutdown
+  ip add 10.21.50.4 255.255.255.0
+  description IPCCTV
+ int vlan 100
+  no shutdown
+  ip add 10.21.100.4 255.255.255.0
+  description VOICEVLAN
+ exit
+!
+! --- Trunk ports switch to switch + EtherChannel LACP (3 cables > 1) ---
+! (2960 says "% Invalid input" on the encapsulation line - that's normal, it only does dot1q)
+ int range Fa0/10-12
+  shutdown
+  no shutdown
+  switchport trunk encapsulation dot1q
+  switchport mode trunk
+  channel-group 1 mode active
+  channel-protocol lacp
+ exit
+!
+! --- DHCP ---
+ ip dhcp excluded-address 10.21.1.1 10.21.1.100
+ ip dhcp excluded-address 10.21.10.1 10.21.10.100
+ ip dhcp excluded-address 10.21.50.1 10.21.50.100
+ ip dhcp excluded-address 10.21.100.1 10.21.100.100
+ ip dhcp pool MGMTDATA
+  network 10.21.1.0 255.255.255.0
+  default-router 10.21.1.4
+  domain-name MGMTDATA.COM
+  dns-server 10.21.1.10
+ ip dhcp pool WIFIDATA
+  network 10.21.10.0 255.255.255.0
+  default-router 10.21.10.4
+  domain-name WIFIDATA.COM
+  dns-server 10.21.1.10
+ ip dhcp pool IPCCTV
+  network 10.21.50.0 255.255.255.0
+  default-router 10.21.50.4
+  domain-name IPCCTV.COM
+  dns-server 10.21.1.10
+ ip dhcp pool VOICEVLAN
+  network 10.21.100.0 255.255.255.0
+  default-router 10.21.100.4
+  domain-name VOICEVLAN.COM
+  dns-server 10.21.1.10
+  option 150 ip 10.21.100.8
+ exit
+!
+! --- VLANs ---
+ vlan 10
+  name WIFIVLAN
+ vlan 50
+  name IPCCTVLAN
+ vlan 100
+  name VOICEVLAN
+ vlan 69
+  name UPPERMGMT
+ vlan 70
+  name ACCOUNTING
+ vlan 71
+  name HR
+ exit
+!
+! --- Access points / Wi-Fi (VLAN 10) ---
+ int Fa0/2
+  switchport mode access
+  switchport access vlan 10
+ int Fa0/4
+  switchport mode access
+  switchport access vlan 10
+!
+! --- IP cameras (VLAN 50) ---
+ int Fa0/6
+  description CAMERA 10.21.50.6
+  switchport mode access
+  switchport access vlan 50
+ int Fa0/8
+  description CAMERA 10.21.50.8
+  switchport mode access
+  switchport access vlan 50
+!
+! --- CUCM (VLAN 100) ---
+ int Fa0/3
+  description CUCM 10.21.100.8
+  switchport mode access
+  switchport access vlan 100
+!
+! --- IP phones (voice VLAN 100, PC behind the phone on VLAN 1) ---
+ int Fa0/5
+  switchport mode access
+  switchport voice vlan 100
+  mls qos trust device cisco-phone
+  switchport access vlan 1
+ int Fa0/7
+  switchport mode access
+  switchport voice vlan 100
+  mls qos trust device cisco-phone
+  switchport access vlan 1
+ exit
+!
+! --- Camera MAC reservations (fixed IP) ---
+ ip dhcp pool CAMERA6
+  host 10.21.50.6 255.255.255.0
+  client-identifier 0100.1a07.047f.64
+  default-router 10.21.50.4
+ ip dhcp pool CAMERA8
+  host 10.21.50.8 255.255.255.0
+  client-identifier 0100.1a07.09c2.52
+  default-router 10.21.50.4
+ exit
+end
+write memory
+!
+! --- Check ---
+! show ip int brief
+! show int trunk
+! show etherchannel summary
+! show vlan brief
+! show ip dhcp binding
+! ping 10.21.1.2

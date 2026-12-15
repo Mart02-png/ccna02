@@ -1,0 +1,149 @@
+! ===== CUCM-21  (pod 21) - TASK2 CallManager Express =====
+! Console cable in, paste this (or let the SecureCRT script type it).
+config t
+ hostname CUCM-21
+ enable secret pass
+ service password-encryption
+ no logging console
+ no ip domain-lookup
+ line console 0
+  password pass
+  login
+  exec-timeout 0 0
+ line vty 0 14
+  password pass
+  login
+  exec-timeout 0 0
+ exit
+!
+ int Fa0/0
+  no shutdown
+  ip add 10.21.100.8 255.255.255.0
+ exit
+!
+! --- Default route: CUCM goes out through COREbaba's VLAN 100 ---
+ ip routing
+ ip route 0.0.0.0 0.0.0.0 10.21.100.4
+!
+! --- IP telephony ---
+ no telephony-service
+ telephony-service
+  no auto assign
+  no auto-reg-ephone
+  max-ephones 5
+  max-dn 20
+  ip source-address 10.21.100.8 port 2000
+  create cnf-files
+ exit
+ ephone-dn 1
+  number 2111
+ ephone-dn 2
+  number 2122
+ ephone-dn 3
+  number 2133
+ ephone-dn 4
+  number 2144
+ ephone-dn 5
+  number 2155
+ ephone-dn 6
+  number 2166
+ ephone-dn 7
+  number 2177
+ ephone-dn 8
+  number 2188
+ ephone-dn 9
+  number 2199
+ ephone-dn 10
+  number 2198
+ ephone 1
+  mac-address 203a.0783.6b15
+  type 8945
+  button 1:8 2:7 3:6 4:5
+  video
+  restart
+ ephone 2
+  mac-address ccd8.c1fb.2325
+  type 8945
+  button 1:4 2:3 3:2 4:1
+  video
+  restart
+!
+! --- Video calls + allow incoming calls ---
+ voice service voip
+  ip address trusted list
+   ipv4 0.0.0.0 0.0.0.0
+  exit
+  h323
+   call start slow
+  exit
+ exit
+!
+! --- Outgoing calls to the other pods' CUCM ---
+ dial-peer voice 11 voip
+  destination-pattern 11..
+  session target ipv4:10.11.100.8
+  codec g711ulaw
+ dial-peer voice 12 voip
+  destination-pattern 12..
+  session target ipv4:10.12.100.8
+  codec g711ulaw
+ dial-peer voice 22 voip
+  destination-pattern 22..
+  session target ipv4:10.22.100.8
+  codec g711ulaw
+ dial-peer voice 31 voip
+  destination-pattern 31..
+  session target ipv4:10.31.100.8
+  codec g711ulaw
+ dial-peer voice 32 voip
+  destination-pattern 32..
+  session target ipv4:10.32.100.8
+  codec g711ulaw
+ dial-peer voice 41 voip
+  destination-pattern 41..
+  session target ipv4:10.41.100.8
+  codec g711ulaw
+ dial-peer voice 42 voip
+  destination-pattern 42..
+  session target ipv4:10.42.100.8
+  codec g711ulaw
+ dial-peer voice 51 voip
+  destination-pattern 51..
+  session target ipv4:10.51.100.8
+  codec g711ulaw
+ dial-peer voice 52 voip
+  destination-pattern 52..
+  session target ipv4:10.52.100.8
+  codec g711ulaw
+ dial-peer voice 61 voip
+  destination-pattern 61..
+  session target ipv4:10.61.100.8
+  codec g711ulaw
+ dial-peer voice 62 voip
+  destination-pattern 62..
+  session target ipv4:10.62.100.8
+  codec g711ulaw
+ dial-peer voice 71 voip
+  destination-pattern 71..
+  session target ipv4:10.71.100.8
+  codec g711ulaw
+ dial-peer voice 72 voip
+  destination-pattern 72..
+  session target ipv4:10.72.100.8
+  codec g711ulaw
+ dial-peer voice 81 voip
+  destination-pattern 81..
+  session target ipv4:10.81.100.8
+  codec g711ulaw
+ dial-peer voice 82 voip
+  destination-pattern 82..
+  session target ipv4:10.82.100.8
+  codec g711ulaw
+end
+write memory
+!
+! --- Verify ---
+! show ephone registered
+! show telephony-service ephone-dn
+! show dial-peer voice summary
+! ping 10.21.100.4

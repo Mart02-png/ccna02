@@ -1,0 +1,66 @@
+! ===== {{ hostname }}  (pod {{ pod }}) - TASK2 CallManager Express =====
+! Console cable in, paste this (or let the SecureCRT script type it).
+{% include "_base.j2" %}
+!
+ int Fa0/0
+  no shutdown
+  ip add 10.{{ pod }}.100.{{ octet }} 255.255.255.0
+ exit
+!
+! --- Default route: CUCM goes out through COREbaba's VLAN 100 ---
+ ip routing
+ ip route 0.0.0.0 0.0.0.0 10.{{ pod }}.100.{{ hosts.corebaba }}
+{% if analog %}
+!
+! --- Analog phones (FXS ports) ---
+{% for port in d.analog_ports %}
+ dial-peer voice {{ loop.index }} pots
+  destination-pattern {{ pod }}{{ '%02d' % loop.index0 }}
+  port {{ port }}
+{% endfor %}
+ exit
+{% endif %}
+!
+! --- IP telephony ---
+ no telephony-service
+ telephony-service
+  no auto assign
+  no auto-reg-ephone
+  max-ephones {{ [ephones|length, 5]|max }}
+  max-dn 20
+  ip source-address 10.{{ pod }}.100.{{ octet }} port 2000
+  create cnf-files
+ exit
+{% for n in dns %}
+ ephone-dn {{ loop.index }}
+  number {{ n }}
+{% endfor %}
+{% include "_ephones.j2" %}
+!
+! --- Video calls + allow incoming calls ---
+ voice service voip
+  ip address trusted list
+   ipv4 0.0.0.0 0.0.0.0
+  exit
+  h323
+   call start slow
+  exit
+ exit
+!
+! --- Outgoing calls to the other pods' CUCM ---
+{% for p in d.voip_pods if p != pod %}
+ dial-peer voice {{ p }} voip
+  destination-pattern {{ p }}..
+  session target ipv4:10.{{ p }}.100.{{ d.host_octet.cucm }}
+  codec g711ulaw
+{% endfor %}
+end
+{% if save %}
+write memory
+{% endif %}
+!
+! --- Verify ---
+! show ephone registered
+! show telephony-service ephone-dn
+! show dial-peer voice summary
+! ping 10.{{ pod }}.100.{{ hosts.corebaba }}

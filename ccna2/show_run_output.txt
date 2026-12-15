@@ -1,0 +1,31 @@
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+aironet-21(config)#hostname PYTHON-APV2
+PYTHON-APV2(config)#dot11 ssid NETWORKENGINEER-21
+PYTHON-APV2(config-ssid)#vlan 21
+Warning: Vlan 21 already mapped to SSID 21-welcomeToRivan. SSIDs with same vlan association cannot be attached to the same interface.
+
+PYTHON-APV2(config-ssid)#authentication open
+PYTHON-APV2(config-ssid)#authentication key-management wpa
+PYTHON-APV2(config-ssid)#wpa-psk ascii C1sc0123
+PYTHON-APV2(config-ssid)#guest-mode
+PYTHON-APV2(config-ssid)#default Int Dot11Radio 0
+Cannot disable station-role
+
+Interface Dot11Radio0 set to default configuration
+PYTHON-APV2(config)#default interface gigabitEthernet 0
+%command not allowed, cannot remove bridge-group 1
+Interface GigabitEthernet0 set to default configuration
+PYTHON-APV2(config)#int dot11radio 0
+PYTHON-APV2(config-if)#no shut
+PYTHON-APV2(config-if)#channel 5
+PYTHON-APV2(config-if)#encryption mode ciphers tkip
+PYTHON-APV2(config-if)#encryption vlan 21 mode ciphers tkip
+PYTHON-APV2(config-if)#ssid NETWORKENGINEER-21
+PYTHON-APV2(config-if)#exit
+PYTHON-APV2(config)#interface dot11radio 0.21
+PYTHON-APV2(config-subif)#encapsulation dot1q 21 native
+PYTHON-APV2(config-subif)#bridge-group 1
+PYTHON-APV2(config-subif)#exit
+PYTHON-APV2(config)#end
+PYTHON-APV2#

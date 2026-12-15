@@ -1,0 +1,126 @@
+!@CoreBABA
+conf t
+vlan 169
+name FOUNDEVER.COM
+int vlan 169
+ip add 192.168.200.1 255.255.252.0
+ip ospf 1 area 0 
+!
+ip dhcp excluded-address 192.168.200.1 192.168.200.100
+ip dhcp pool FOUNDEVER.COM
+network 192.168.200.0 255.255.252.0
+default-router 192.168.200.1
+dns-server 10.21.1.10
+domain-name FOUNDEVER.COM
+!
+int fa0/5
+switchport voice vlan 169
+shut
+no shut
+end
+
+
+!@CoreBABA
+conf t
+vlan 269
+name infosys
+int vlan 269
+ip add 172.168.21.129 255.255.255.224
+ip ospf 1 area 0 
+!
+ip dhcp excluded-address 172.168.21.129 172.168.21.129
+ip dhcp pool FOUNDEVER.COM
+network 172.168.21.0 255.255.255.224
+default-router 172.168.21.1
+dns-server 10.21.1.10
+domain-name FOUNDEVER.COM
+!
+int fa0/5
+switchport voice vlan 269
+shut
+no shut
+end
+
+
+
+#
+!@CoreTAAS
+conf t
+ip routing
+int fa0/9
+no sw
+ip add 172.16.133.185 255.255.255.192
+no shut
+end
+
+
+#
+!@CoreBABA
+conf t
+ip routing
+int fa0/9
+no sw
+ip add 172.16.133.195 255.255.255.192
+no shut
+end
+
+
+
+### conf R1 to ping 10.1.1.5
+ip route [destination] [mask] [exit-int] [next-hop]
+
+!@R1
+conf t
+ip route 10.1.1.5 255.255.255.255 e1/0 10.1.1.2
+end 
+ping 10.1.1.10
+
+
+!@R1
+conf t
+ip route 10.1.1.8 255.255.255.252 e1/0 10.1.1.2
+end 
+ping 10.1.1.10
+
+!@R2
+conf t
+ip route 10.1.1.8 255.255.255.252 e1/1 10.1.1.6
+end 
+ping 10.1.1.10
+
+
+!@R3
+conf t
+ip route 10.1.1.1 255.255.255.255 e1/1 10.1.1.5
+end 
+ping 10.1.1.1
+
+!@R4
+conf t
+ip route 10.1.1.0 255.255.255.252 e1/2 10.1.1.9
+end 
+ping 10.1.1.1
+
+
+#ccna lab r1
+ip route [destination] [mask] [exit-int] [next-hop]
+
+R3
+conf t
+ip route 192.168.1.1 255.255.255.255 e0/1 209.165.200.229
+end
+
+
+R2
+conf t
+ip route 192.168.1.1 255.255.255.255 e0/0 209.165.200.225
+end 
+
+
+R1
+conf t
+ip route 209.165.200.230 255.255.255.255 e0/0 209.165.200.226
+end 
+
+R3
+ping 192.168.1.1 source 209.165.200.230

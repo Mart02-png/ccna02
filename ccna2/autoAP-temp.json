@@ -1,0 +1,20 @@
+{
+    "aironetInfo": {
+        "device_type": "cisco_ios_telnet",
+        "host": "10.21.10.3",
+        "username": "admin",
+        "password": "pass",
+        "secret": "pass"
+    },
+
+    "aironetConfig": {
+        "hostname": "PYTHON-APV2",
+        "ssid": "NETWORKENGINEER-21",
+        "authentication": "open",
+        "key-man": "wpa",
+        "wifi-pass": "C1sc0123",
+        "channel": "5",
+        "encr-mod": "tkip",
+        "vlan": "21"
+    }
+}
